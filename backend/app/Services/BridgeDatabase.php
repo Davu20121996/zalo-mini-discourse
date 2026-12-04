@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\LocalAppKey;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -16,7 +17,12 @@ final class BridgeDatabase
             throw new RuntimeException('Mini App storage requires the SQLite connection.');
         }
 
-        return match (config('bridge.data_store')) {
+        $store = config('bridge.data_store');
+        if ($store === 'r2' && ! config('app.key')) {
+            throw new RuntimeException('Set APP_KEY in env.docker before starting the Mini App in R2 mode.');
+        }
+
+        return match ($store) {
             'local' => $this->prepareLocal($migrate),
             'r2' => $this->usingR2(function () use ($migrate): int {
                 if ($migrate() !== 0) {
@@ -88,6 +94,10 @@ final class BridgeDatabase
     private function prepareLocal(Closure $migrate): int
     {
         $path = (string) config('database.connections.sqlite.database');
+        if (! config('app.key')) {
+            config(['app.key' => LocalAppKey::initialize($path)]);
+        }
+
         if (! is_file($path) && (! touch($path) || ! chmod($path, 0600))) {
             throw new RuntimeException('Could not create the local Mini App database.');
         }

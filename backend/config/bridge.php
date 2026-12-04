@@ -20,8 +20,8 @@ return [
     'r2' => [
         'endpoint' => env('R2_ENDPOINT'),
         'bucket' => env('R2_BUCKET'),
-        'access_key_id' => env('R2_ACCESS_KEY_ID'),
-        'secret_access_key' => env('R2_SECRET_ACCESS_KEY'),
+        'access_key_id' => env('BRIDGE_R2_ACCESS_KEY_ID_OVERRIDE') ?: env('R2_ACCESS_KEY_ID'),
+        'secret_access_key' => env('BRIDGE_R2_SECRET_ACCESS_KEY_OVERRIDE') ?: env('R2_SECRET_ACCESS_KEY'),
         'database_key' => env('R2_DATABASE_KEY', 'miniapp/database.sqlite'),
     ],
 

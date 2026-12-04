@@ -5,9 +5,17 @@ services:
     build:
       context: ./backend
       target: app
-    env_file: ./env.docker
+    env_file:
+      - path: ./env.docker.example
+        required: false
+      - path: ./env.docker
+        required: false
+      - path: ./.env.dockhand
+        required: false
     environment:
-      APP_KEY: ${APP_KEY:?Set APP_KEY in env.docker}
+      BRIDGE_APP_KEY_OVERRIDE: ${APP_KEY:-}
+      BRIDGE_R2_ACCESS_KEY_ID_OVERRIDE: ${R2_ACCESS_KEY_ID:-}
+      BRIDGE_R2_SECRET_ACCESS_KEY_OVERRIDE: ${R2_SECRET_ACCESS_KEY:-}
       DB_CONNECTION: sqlite
       DB_DATABASE: /var/www/html/storage/app/private/miniapp.sqlite
       REDIS_HOST: redis

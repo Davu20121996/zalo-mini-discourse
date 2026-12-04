@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\LocalAppKey;
+
 return [
 
     /*
@@ -97,7 +99,9 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY'),
+    'key' => env('BRIDGE_APP_KEY_OVERRIDE') ?: (env('APP_KEY') ?: (
+        env('BRIDGE_DATA_STORE', 'local') === 'local' ? LocalAppKey::read() : null
+    )),
 
     'previous_keys' => [
         ...array_filter(

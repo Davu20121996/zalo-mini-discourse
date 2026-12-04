@@ -2,10 +2,10 @@
 
 ## Chạy trên máy
 
-Từ thư mục gốc dự án, dùng `env.docker.example` để cấu hình `env.docker`. Chạy Docker Compose rồi mở `http://127.0.0.1:20000/miniapp/`.
+Từ thư mục gốc dự án, chạy Docker Compose 2.24 trở lên rồi mở `http://127.0.0.1:20000/miniapp/`. Khi chưa có `env.docker`, stack dùng cấu hình local từ file mẫu và tạo `APP_KEY` trong volume ở lần khởi động đầu tiên.
 
 ```powershell
-docker compose --env-file env.docker up -d --build --wait
+docker compose up -d --build --wait
 ```
 
 Nếu chỉ phát triển giao diện, chạy từ thư mục `mini-app`.
@@ -18,6 +18,10 @@ npm run start
 Trình duyệt dùng để xem giao diện. Để kiểm tra cấp quyền Zalo và mở diễn đàn, dùng bản Testing trên điện thoại.
 
 ## Triển khai web Mini App
+
+Khi cần cấu hình riêng, sao chép `env.docker.example` thành `env.docker` cạnh `compose.yaml` trong thư mục của stack rồi điền thông tin triển khai. Khi chạy lại stack đã có dữ liệu, giữ `APP_KEY` của lần triển khai đó. R2 cần `APP_KEY` được khai báo riêng.
+
+Với Dockhand Git stack, chọn `compose.yaml` ở thư mục gốc, bật **Build images on deploy** và để trống **Additional env file** khi chưa có file cấu hình riêng. Điền các giá trị triển khai trong **Environment variables**. Khi bật R2, đánh dấu `APP_KEY`, `R2_ACCESS_KEY_ID` và `R2_SECRET_ACCESS_KEY` là secret. Tên container Nginx dùng tên stack Dockhand làm tiền tố, theo dạng `<tên-stack>-nginx-1`.
 
 Nginx phục vụ web tại `/miniapp/` và Laravel tại `/api/`. Đích reverse proxy là `zalo-connect-bridge-nginx-1:20000` nếu cùng Docker network, hoặc `127.0.0.1:20000` nếu proxy chạy trên cùng máy chủ. Proxy cần giữ header `Host` của domain công khai. Trên server, đặt `APP_ENV=production`, điền domain HTTPS vào `APP_URL`, bật `SESSION_SECURE_COOKIE` và cập nhật các callback của dịch vụ khách hàng.
 
