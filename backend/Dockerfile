@@ -40,4 +40,4 @@ COPY public/ /var/www/html/public/
 COPY --from=miniapp-web /src/mini-app/www/ /var/www/html/public/miniapp/
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 20000
+EXPOSE 80

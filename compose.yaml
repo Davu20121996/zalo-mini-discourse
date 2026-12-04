@@ -49,13 +49,13 @@ services:
       additional_contexts:
         miniapp_source: ./mini-app
     ports:
-      - "${BRIDGE_HTTP_BIND:-127.0.0.1}:20000:20000"
+      - "${BRIDGE_HTTP_BIND:-127.0.0.1}:20000:80"
     depends_on:
       app:
         condition: service_healthy
         restart: true
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:20000/up && wget -q -O /dev/null http://127.0.0.1:20000/miniapp/"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/up && wget -q -O /dev/null http://127.0.0.1/miniapp/"]
       interval: 10s
       timeout: 20s
       retries: 12
