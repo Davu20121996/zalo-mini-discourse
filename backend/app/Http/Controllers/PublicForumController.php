@@ -45,16 +45,32 @@ final class PublicForumController extends Controller
         $topic = $this->fetch('/t/'.$id.'.json');
         abort_unless($this->canPreview($topic) && (string) $topic['id'] === $id, 404);
         $posts = $topic['post_stream']['posts'] ?? [];
-        $first = collect(is_array($posts) ? $posts : [])->first(fn ($post) => is_array($post)
-            && (int) ($post['post_number'] ?? 0) === 1);
-        abort_unless(is_array($first) && is_string($first['cooked'] ?? null), 404);
+        $publicPosts = collect(is_array($posts) ? $posts : [])->filter(fn ($post) => is_array($post)
+            && is_string($post['cooked'] ?? null)
+            && empty($post['deleted_at'])
+            && empty($post['hidden'])
+            && (int) ($post['post_type'] ?? 1) === 1);
+        $first = $publicPosts->first(fn (array $post) => (int) ($post['post_number'] ?? 0) === 1);
+        abort_unless(is_array($first), 404);
+
+        $previewReplies = $publicPosts
+            ->filter(fn (array $post) => (int) ($post['post_number'] ?? 0) > 1)
+            ->map(fn (array $post) => [
+                'number' => (int) $post['post_number'],
+                'author' => $this->author($post),
+                'body' => $this->text($post['cooked'], 3000),
+            ])
+            ->filter(fn (array $post) => $post['body'] !== '')
+            ->take(10)
+            ->values();
 
         return response()->json(['topic' => [
             'id' => $id,
             'title' => $this->text($topic['title'], 240),
-            'author' => $this->text(($first['name'] ?? '') ?: ($first['username'] ?? ''), 100),
+            'author' => $this->author($first),
             'body' => $this->text($first['cooked'], 12000),
             'replies' => max(0, (int) ($topic['posts_count'] ?? 1) - 1),
+            'preview_replies' => $previewReplies,
         ]]);
     }
 
@@ -87,6 +103,11 @@ final class PublicForumController extends Controller
         return (is_int($id) || is_string($id)) && preg_match('/\A[1-9][0-9]{0,18}\z/', (string) $id)
             && is_string($topic['title'] ?? null) && ($topic['visible'] ?? true) !== false
             && ($topic['archetype'] ?? null) !== 'private_message';
+    }
+
+    private function author(array $post): string
+    {
+        return $this->text(($post['name'] ?? '') ?: ($post['username'] ?? ''), 100);
     }
 
     private function text(mixed $value, int $limit): string

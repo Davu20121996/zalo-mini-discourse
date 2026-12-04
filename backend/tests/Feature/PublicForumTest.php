@@ -41,7 +41,7 @@ final class PublicForumTest extends TestCase
             && ! $request->hasHeader('Cookie'));
     }
 
-    public function test_configured_banner_loads_only_the_first_post_as_text(): void
+    public function test_configured_banner_loads_the_first_post_and_public_replies_as_text(): void
     {
         ServiceConnection::create([
             'service' => 'discourse_miniapp',
@@ -53,9 +53,12 @@ final class PublicForumTest extends TestCase
             'https://forum.example.test/t/15.json' => Http::response([
                 'id' => 15, 'title' => 'Pool opening hours', 'posts_count' => 2,
                 'post_stream' => ['posts' => [
-                    ['post_number' => 2, 'cooked' => '<p>A reply</p>'],
+                    ['post_number' => 2, 'username' => 'resident', 'cooked' => '<p>A reply &amp; a question.</p>'],
                     ['post_number' => 1, 'name' => 'Management', 'cooked' =>
                         '<p>Open daily.</p><script>hidden()</script><p>Bring your ID &amp; towel.</p>'],
+                    ['post_number' => 3, 'hidden' => true, 'cooked' => 'Hidden reply'],
+                    ['post_number' => 4, 'post_type' => 4, 'cooked' => 'Whisper'],
+                    ['post_number' => 5, 'deleted_at' => '2026-12-04T09:00:00Z', 'cooked' => 'Deleted reply'],
                 ]],
             ]),
         ]);
@@ -63,6 +66,7 @@ final class PublicForumTest extends TestCase
         $this->getJson('/api/v1/forum/topics/banner-pool?topic_id=16')->assertOk()->assertExactJson(['topic' => [
             'id' => '15', 'title' => 'Pool opening hours', 'author' => 'Management',
             'body' => "Open daily.\n\nBring your ID & towel.", 'replies' => 1,
+            'preview_replies' => [['number' => 2, 'author' => 'resident', 'body' => 'A reply & a question.']],
         ]]);
     }
 
