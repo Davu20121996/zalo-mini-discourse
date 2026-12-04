@@ -111,9 +111,9 @@ Danh sách service gồm `app`, `nginx` và `redis`. Xem [cấu hình reverse pr
 ## 5. Kiểm thử và chẩn đoán
 
 ```powershell
-curl.exe -sS -o NUL -w "Health HTTP %{http_code}\n" http://127.0.0.1:20000/up
-curl.exe -sS -o NUL -w "Authorize HTTP %{http_code}\n" http://127.0.0.1:20000/oauth/authorize
-curl.exe -sS -o NUL -w "Userinfo HTTP %{http_code}\n" http://127.0.0.1:20000/oauth/userinfo
+curl.exe -sS -o NUL -w "Health HTTP %{http_code}\n" http://127.0.0.1:9100/up
+curl.exe -sS -o NUL -w "Authorize HTTP %{http_code}\n" http://127.0.0.1:9100/oauth/authorize
+curl.exe -sS -o NUL -w "Userinfo HTTP %{http_code}\n" http://127.0.0.1:9100/oauth/userinfo
 ```
 
 Kết quả kiểm tra nhanh mong đợi là `200`, `400` (thiếu tham số OAuth) và `401` (thiếu bearer token).

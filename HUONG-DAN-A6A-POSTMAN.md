@@ -160,10 +160,10 @@ Từ thư mục `zalo-mini-discourse`, mở Docker Desktop rồi chạy:
 docker compose --env-file env.docker config --quiet
 docker compose --env-file env.docker up -d --build --wait --wait-timeout 120
 docker compose --env-file env.docker ps
-curl.exe -fsS -o NUL -w "%{http_code}\n" http://127.0.0.1:20000/up
+curl.exe -fsS -o NUL -w "%{http_code}\n" http://127.0.0.1:9100/up
 ```
 
-Compose chạy PHP-FPM, Nginx và Redis trong project `zalo-connect-bridge`. Laravel chạy migration cho kho dữ liệu đã chọn trước khi PHP-FPM nhận request. Với Postman, đặt `laravel_base=http://127.0.0.1:20000`. Xem [cấu hình R2 và reverse proxy](mini-app/README.md#triển-khai-web-mini-app).
+Compose chạy PHP-FPM, Nginx và Redis trong project `zalo-connect-bridge`. Laravel chạy migration cho kho dữ liệu đã chọn trước khi PHP-FPM nhận request. Với Postman, đặt `laravel_base=http://127.0.0.1:9100`. Xem [cấu hình R2 và reverse proxy](mini-app/README.md#triển-khai-web-mini-app).
 
 `env.docker` chứa các khóa riêng của lần triển khai. `env.docker.example` liệt kê các biến để dựng một bản mới. Giữ nguyên `APP_KEY` khi triển khai lại với dữ liệu hiện có. Để thử đăng nhập thật, điền biến Zalo và Authentik trong `env.docker`. Khi gắn domain HTTPS, đặt `APP_URL` theo domain đó, bật `SESSION_SECURE_COOKIE=true` và khai báo callback trùng khớp ở Zalo Developer Console và Authentik. Chỉ share client ID và client secret với Authentik khi cấu hình Consumer của Source.
 
@@ -178,7 +178,7 @@ Sau khi chỉnh `env.docker`, lệnh `up` tạo lại service có cấu hình th
 
 Sau khi đổi mã nguồn, chạy `bash ./backend/restart.sh` từ thư mục gốc. Script dùng `env.docker`, cập nhật image và đợi health check.
 
-Sau khi khởi động, mở [trang quản trị Laravel](http://127.0.0.1:20000/admin/login). Dùng `BACKEND_ADMIN_EMAIL` và `BACKEND_ADMIN_PASSWORD` trong `env.docker` của bridge. Container tạo tài khoản sau migration. Để đổi mật khẩu, cập nhật biến trong `env.docker` và chạy lại script. Tài khoản này dành cho Laravel, dùng phiên riêng với đăng nhập Zalo.
+Sau khi khởi động, mở [trang quản trị Laravel](http://127.0.0.1:9100/admin/login). Dùng `BACKEND_ADMIN_EMAIL` và `BACKEND_ADMIN_PASSWORD` trong `env.docker` của bridge. Container tạo tài khoản sau migration. Để đổi mật khẩu, cập nhật biến trong `env.docker` và chạy lại script. Tài khoản này dành cho Laravel, dùng phiên riêng với đăng nhập Zalo.
 
 ### Lưu và kiểm tra token trong admin
 

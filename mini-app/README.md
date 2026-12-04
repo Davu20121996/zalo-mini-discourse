@@ -2,7 +2,7 @@
 
 ## Chạy trên máy
 
-Từ thư mục gốc dự án, chạy Docker Compose 2.24 trở lên rồi mở `http://127.0.0.1:20000/miniapp/`. Khi chưa có `env.docker`, stack dùng cấu hình local từ file mẫu và tạo `APP_KEY` trong volume ở lần khởi động đầu tiên.
+Từ thư mục gốc dự án, chạy Docker Compose 2.24 trở lên rồi mở `http://127.0.0.1:9100/miniapp/`. Khi chưa có `env.docker`, stack dùng cấu hình local từ file mẫu và tạo `APP_KEY` trong volume ở lần khởi động đầu tiên.
 
 ```powershell
 docker compose up -d --build --wait
@@ -23,7 +23,7 @@ Khi cần cấu hình riêng, sao chép `env.docker.example` thành `env.docker`
 
 Với Dockhand Git stack, chọn `compose.yaml` ở thư mục gốc, bật **Build images on deploy** và để trống **Additional env file** khi chưa có file cấu hình riêng. Điền các giá trị triển khai trong **Environment variables**. Khi bật R2, đánh dấu `APP_KEY`, `R2_ACCESS_KEY_ID` và `R2_SECRET_ACCESS_KEY` là secret. Tên container Nginx dùng tên stack Dockhand làm tiền tố, theo dạng `<tên-stack>-nginx-1`.
 
-Nginx phục vụ bản xem trước tại `/miniapp/` và API Laravel tại `/api/`. Compose map cổng `20000` của máy chủ vào cổng `80` của Nginx. Reverse proxy cùng Docker network dùng `<tên-stack>-nginx-1:80`. Proxy chạy trực tiếp trên máy chủ dùng `127.0.0.1:20000`. Proxy cần giữ header `Host` của domain công khai. Trên server, đặt `APP_ENV=production`, điền domain HTTPS vào `APP_URL`, bật `SESSION_SECURE_COOKIE` và cập nhật các callback của dịch vụ khách hàng.
+Nginx phục vụ bản xem trước tại `/miniapp/` và API Laravel tại `/api/`. Compose map cổng `9100` của máy chủ vào cổng `80` của Nginx. Reverse proxy cùng Docker network dùng `<tên-stack>-nginx-1:80`. Proxy chạy trực tiếp trên máy chủ dùng `127.0.0.1:9100`. Proxy cần giữ header `Host` của domain công khai. Trên server, đặt `APP_ENV=production`, điền domain HTTPS vào `APP_URL`, bật `SESSION_SECURE_COOKIE` và cập nhật các callback của dịch vụ khách hàng.
 
 `BRIDGE_DATA_STORE=local` lưu hồ sơ, liên kết tài khoản, OAuth và cấu hình quản trị vào SQLite trong volume của stack. Để dùng R2, điền `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` của bucket riêng tư có quyền đọc và ghi object. Giữ nguyên `R2_DATABASE_KEY` và `APP_KEY` giữa các lần triển khai, rồi đặt `BRIDGE_DATA_STORE=r2` và tạo lại stack. Khi key chưa tồn tại, lần khởi động đầu tiên khởi tạo cơ sở dữ liệu trên R2.
 

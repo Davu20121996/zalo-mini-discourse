@@ -49,7 +49,7 @@ services:
       additional_contexts:
         miniapp_source: ./mini-app
     ports:
-      - "${BRIDGE_HTTP_BIND:-127.0.0.1}:20000:80"
+      - "${BRIDGE_HTTP_BIND:-127.0.0.1}:9100:80"
     depends_on:
       app:
         condition: service_healthy
